@@ -17,6 +17,16 @@ count_denylist_chars() {
     echo "$total"
 }
 
+is_ignored_user() {
+    local username="$1"
+    local ignore_file="$2"
+
+    [[ -z "$ignore_file" ]] && return 1
+    [[ ! -f "$ignore_file" ]] && return 1
+
+    grep -qxF "$username" "$ignore_file"
+}
+
 determine_likelihood() {
     local count="$1"
     local medium_threshold="$2"
@@ -92,18 +102,26 @@ main() {
     local token="${GITHUB_TOKEN}"
     local medium_threshold="${MEDIUM_THRESHOLD:-5}"
     local high_threshold="${HIGH_THRESHOLD:-10}"
+    local ignore_users_file="${IGNORE_USERS_FILE:-}"
     local repo="${GITHUB_REPOSITORY}"
     local event_name="${GITHUB_EVENT_NAME}"
 
     if [ "$event_name" = "issues" ]; then
         number=$(jq -r '.issue.number' "$GITHUB_EVENT_PATH")
+        author=$(jq -r '.issue.user.login' "$GITHUB_EVENT_PATH")
         body=$(jq -r '.issue.body // ""' "$GITHUB_EVENT_PATH")
     elif [ "$event_name" = "pull_request" ]; then
         number=$(jq -r '.pull_request.number' "$GITHUB_EVENT_PATH")
+        author=$(jq -r '.pull_request.user.login' "$GITHUB_EVENT_PATH")
         body=$(jq -r '.pull_request.body // ""' "$GITHUB_EVENT_PATH")
     else
         echo "Unsupported event: $event_name" >&2
         exit 1
+    fi
+
+    if is_ignored_user "$author" "$ignore_users_file"; then
+        echo "Skipping ${event_name} #${number}: author '${author}' is in the ignore list."
+        exit 0
     fi
 
     echo "Scanning ${event_name} #${number}..."
