@@ -1,0 +1,24 @@
+name: Screener
+description: Assesses the likelihood of a PR or Issue description having been written by AI.
+
+inputs:
+  github-token:
+    description: Token used to apply labels.
+    required: true
+    default: ${{ github.token }}
+  medium-threshold:
+    description: Minimum denylist character count to apply the "ai: medium" label.
+    required: false
+    default: "5"
+  high-threshold:
+    description: Minimum denylist character count to apply the "ai: high" label.
+    required: false
+    default: "10"
+
+runs:
+  using: docker
+  image: Dockerfile
+  env:
+    GITHUB_TOKEN: ${{ inputs.github-token }}
+    MEDIUM_THRESHOLD: ${{ inputs.medium-threshold }}
+    HIGH_THRESHOLD: ${{ inputs.high-threshold }}
