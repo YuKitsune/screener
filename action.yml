@@ -4,8 +4,8 @@ description: Assesses the likelihood of a PR or Issue description having been wr
 inputs:
   github-token:
     description: Token used to apply labels.
-    required: true
-    default: ${{ github.token }}
+    required: false
+    default: "${{ github.token }}"
   medium-threshold:
     description: Minimum denylist character count to apply the "ai: medium" label.
     required: false
@@ -19,6 +19,6 @@ runs:
   using: docker
   image: Dockerfile
   env:
-    GITHUB_TOKEN: ${{ inputs.github-token }}
-    MEDIUM_THRESHOLD: ${{ inputs.medium-threshold }}
-    HIGH_THRESHOLD: ${{ inputs.high-threshold }}
+    GITHUB_TOKEN: "${{ inputs.github-token }}"
+    MEDIUM_THRESHOLD: "${{ inputs.medium-threshold }}"
+    HIGH_THRESHOLD: "${{ inputs.high-threshold }}"
