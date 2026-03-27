@@ -14,6 +14,10 @@ inputs:
     description: 'Minimum denylist character count to apply the "ai: high" label.'
     required: false
     default: "10"
+  ignore-users:
+    description: Path to a file containing usernames to ignore, one per line.
+    required: false
+    default: ""
 
 runs:
   using: docker
@@ -22,3 +26,4 @@ runs:
     GITHUB_TOKEN: "${{ inputs.github-token }}"
     MEDIUM_THRESHOLD: "${{ inputs.medium-threshold }}"
     HIGH_THRESHOLD: "${{ inputs.high-threshold }}"
+    IGNORE_USERS_FILE: "${{ inputs.ignore-users }}"
