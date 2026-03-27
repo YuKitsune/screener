@@ -7,11 +7,11 @@ inputs:
     required: false
     default: "${{ github.token }}"
   medium-threshold:
-    description: Minimum denylist character count to apply the "ai: medium" label.
+    description: 'Minimum denylist character count to apply the "ai: medium" label.'
     required: false
     default: "5"
   high-threshold:
-    description: Minimum denylist character count to apply the "ai: high" label.
+    description: 'Minimum denylist character count to apply the "ai: high" label.'
     required: false
     default: "10"
 
