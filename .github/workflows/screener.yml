@@ -13,9 +13,10 @@ jobs:
     permissions:
       issues: write
       pull-requests: write
+
     steps:
       - uses: actions/checkout@v4
       - uses: ./
         with:
-          medium-threshold: 5
-          high-threshold: 10
+          medium-threshold: 2
+          high-threshold: 5
