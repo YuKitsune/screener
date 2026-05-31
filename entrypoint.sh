@@ -27,6 +27,18 @@ is_ignored_user() {
     grep -qxF "$username" "$ignore_file"
 }
 
+get_pr_commit_messages() {
+    local repo="$1"
+    local number="$2"
+    local token="$3"
+
+    curl -s \
+        -H "Authorization: token $token" \
+        -H "Accept: application/vnd.github.v3+json" \
+        "${API_BASE}/repos/${repo}/pulls/${number}/commits" \
+        | jq -r '.[].commit.message'
+}
+
 determine_likelihood() {
     local count="$1"
     local medium_threshold="$2"
@@ -127,7 +139,15 @@ main() {
     echo "Scanning ${event_name} #${number}..."
 
     count=$(count_denylist_chars "$body")
-    echo "Denylist character count: $count"
+
+    if [ "$event_name" = "pull_request" ]; then
+        commit_messages=$(get_pr_commit_messages "$repo" "$number" "$token")
+        commit_count=$(count_denylist_chars "$commit_messages")
+        echo "Denylist character count (body): $count, (commits): $commit_count"
+        count=$((count + commit_count))
+    else
+        echo "Denylist character count: $count"
+    fi
 
     label=$(determine_likelihood "$count" "$medium_threshold" "$high_threshold")
     echo "Likelihood: $label"
